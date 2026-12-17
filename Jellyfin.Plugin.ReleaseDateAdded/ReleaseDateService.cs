@@ -336,9 +336,13 @@ public sealed class ReleaseDateService
             }
         }
 
-        var newDate = release.HasValue
-            ? DateAddedCalculator.CalculateNewDateAdded(oldDate, release, now, config.KeepTimeOfDay)
-            : null;
+        DateTime? newDate = null;
+        if (release.HasValue)
+        {
+            newDate = config.SameYearNewestAddedFirst
+                ? DateAddedCalculator.CalculateYearOrdered(oldDate, _store.OriginalFor(item.Id, oldDate), release, now)
+                : DateAddedCalculator.CalculateNewDateAdded(oldDate, release, now, config.KeepTimeOfDay);
+        }
 
         if (!newDate.HasValue && filled.Count == 0)
         {

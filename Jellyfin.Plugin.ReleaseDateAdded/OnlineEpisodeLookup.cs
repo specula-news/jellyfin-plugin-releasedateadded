@@ -744,7 +744,7 @@ public sealed class OnlineEpisodeLookup
                 client.Timeout = TimeSpan.FromSeconds(20);
                 var requestUrl = url;
                 using var request = new HttpRequestMessage(HttpMethod.Get, requestUrl);
-                request.Headers.TryAddWithoutValidation("User-Agent", "Jellyfin-ImdbAirDateFixer/1.3");
+                request.Headers.TryAddWithoutValidation("User-Agent", "Jellyfin-ImdbAirDateFixer/1.4");
                 request.Headers.TryAddWithoutValidation("Accept", "application/json");
 
                 if (source == Source.Tmdb && key is not null)

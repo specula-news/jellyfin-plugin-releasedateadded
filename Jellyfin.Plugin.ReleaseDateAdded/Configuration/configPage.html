@@ -150,10 +150,17 @@
                     </div>
                     <div class="checkboxContainer checkboxContainer-withDescription">
                         <label class="emby-checkbox-label">
+                            <input id="SameYearNewestAddedFirst" type="checkbox" is="emby-checkbox" />
+                            <span>Within the same year, show the most recently added first</span>
+                        </label>
+                        <div class="fieldDescription checkboxFieldDescription">The release year decides the order (newer years first). Within a year, what you added most recently comes first, no matter which day it was released. Turn off to order by the exact release date instead.</div>
+                    </div>
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label class="emby-checkbox-label">
                             <input id="KeepTimeOfDay" type="checkbox" is="emby-checkbox" />
                             <span>Keep the time of day from when the file was added</span>
                         </label>
-                        <div class="fieldDescription checkboxFieldDescription">Release date + time of day, so episodes released on the same day stay in download order.</div>
+                        <div class="fieldDescription checkboxFieldDescription">Only used when the option above is off: release date + time of day, so episodes released on the same day stay in download order.</div>
                     </div>
                     <div class="checkboxContainer checkboxContainer-withDescription">
                         <label class="emby-checkbox-label">
@@ -208,7 +215,7 @@
                 var taskKey = 'ReleaseDateAddedFullScan';
                 var fields = ['Enabled', 'EnableEpisodes', 'EnableMovies', 'EnableMusicVideos', 'EnableOtherVideos', 'EnableOnlineLookup',
                     'EnableWikidata', 'AskJellyfinToSearchAgain', 'FillMissingMetadata', 'EstimateMissingDates', 'PushUndatedItemsDown',
-                    'AutoInstallUpdates', 'EnableRealtime', 'KeepTimeOfDay', 'UpdateSeriesDateLastMediaAdded', 'SkipLockedItems',
+                    'AutoInstallUpdates', 'EnableRealtime', 'SameYearNewestAddedFirst', 'KeepTimeOfDay', 'UpdateSeriesDateLastMediaAdded', 'SkipLockedItems',
                     'UpdateNfoFiles', 'DryRun'];
                 var textFields = ['OmdbApiKey', 'TmdbApiKey', 'TraktClientId'];
                 var page = document.querySelector('#ImdbAirDateFixerConfigPage');

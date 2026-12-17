@@ -57,6 +57,20 @@ public sealed class OriginalDateStore
         }
     }
 
+    /// <summary>
+    /// When the item was really added: Jellyfin's own date from the backup if the plugin changed it,
+    /// otherwise the current date (Jellyfin set it, e.g. after a file replacement).
+    /// </summary>
+    public DateTime OriginalFor(Guid itemId, DateTime current)
+    {
+        lock (_lock)
+        {
+            return Load().TryGetValue(itemId, out var entry) && (entry.Applied - current).Duration() < Tolerance
+                ? entry.Original
+                : current;
+        }
+    }
+
     /// <summary>Copy of all entries.</summary>
     public List<KeyValuePair<Guid, Entry>> Snapshot()
     {

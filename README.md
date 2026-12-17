@@ -39,6 +39,17 @@ the file's date – and the whole series, even one from 2007, jumps to the top. 
 
 All undated items are listed in a report so you can fix them.
 
+### Same year → most recently added first
+
+By default (option *Within the same year, show the most recently added first*), the **release year** decides the
+order between years, and **when you added the item** decides the order within a year:
+
+- Items released **this year** keep the real time they were added, so whatever you added last is on top.
+- Items from **earlier years** are placed inside their release year, in the order you added them. A 2010 movie you
+  added today comes before a 2010 movie you added last month, and both stay below everything from 2011 onwards.
+
+Turn the option off to order strictly by the exact release date instead.
+
 ## Installation (plugin repository)
 
 1. Jellyfin → **Dashboard → Plugins → Repositories → +**
@@ -103,7 +114,8 @@ in Jellyfin, then run the task again.
 | Give items without any date an older year | On | January 1st of their own/series' year |
 | Fallback year | 2000 | Used when there is no year at all |
 | Update immediately | On | Reacts when Jellyfin adds/updates items |
-| Keep the time of day | On | Release day + the time of day the file was added |
+| Within the same year, show the most recently added first | On | Year first, then when it was added (see above) |
+| Keep the time of day | On | Only when the option above is off: release day + the time of day the file was added |
 | Update the series' "Date episode added" | On | |
 | Skip locked items | On | |
 | Also write to NFO files | Off | |

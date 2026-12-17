@@ -68,6 +68,13 @@ public class PluginConfiguration : BasePluginConfiguration
     public bool EnableRealtime { get; set; } = true;
 
     /// <summary>
+    /// Within the same release year, show the most recently added first. The year decides the order between years;
+    /// when the item was really added decides the order within a year. Off = order by the exact release date.
+    /// </summary>
+    public bool SameYearNewestAddedFirst { get; set; } = true;
+
+    /// <summary>
+    /// Only used when <see cref="SameYearNewestAddedFirst"/> is off.
     /// Keep the time of day from when the file was added (release date + time of day),
     /// so episodes released on the same day are ordered by download time.
     /// </summary>

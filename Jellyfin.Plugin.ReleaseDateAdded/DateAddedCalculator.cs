@@ -64,6 +64,80 @@ public static class DateAddedCalculator
         return target;
     }
 
+    /// <summary>Start of the range that added times are mapped from (anything earlier is clamped).</summary>
+    private static readonly DateTime MapEpoch = new(1990, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+
+    /// <summary>End of the range that added times are mapped from. Fixed, so the mapping never changes over time.</summary>
+    private static readonly DateTime MapHorizon = new(2100, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+
+    /// <summary>
+    /// "Same year, newest added first": the release <b>year</b> decides the order between years, and the time the item
+    /// was really added decides the order within a year.
+    /// <list type="bullet">
+    /// <item>Released this year: Date added = the real time it was added (never before January 1st, never in the future).</item>
+    /// <item>Released in an earlier year: the real added time is mapped, in order, into that year, so items added more
+    /// recently come first among items from the same year, and all of them stay below newer years.</item>
+    /// </list>
+    /// </summary>
+    /// <param name="currentDateAdded">Current DateCreated.</param>
+    /// <param name="addedTime">When the item was really added (Jellyfin's own date, from the backup if the plugin changed it).</param>
+    /// <param name="releaseDate">Air/release date (only its year is used).</param>
+    /// <param name="utcNow">Current time (UTC).</param>
+    /// <returns>The new date, or <c>null</c> if nothing should change.</returns>
+    public static DateTime? CalculateYearOrdered(DateTime currentDateAdded, DateTime addedTime, DateTime? releaseDate, DateTime utcNow)
+    {
+        if (!releaseDate.HasValue)
+        {
+            return null;
+        }
+
+        var release = AsUtc(releaseDate.Value);
+        var now = AsUtc(utcNow);
+        if (release < MinimumSaneDate || release.Year > now.Year)
+        {
+            // Unknown or a future year: keep Jellyfin's date.
+            return null;
+        }
+
+        var added = AsUtc(addedTime);
+        DateTime target;
+        if (release.Year == now.Year)
+        {
+            var startOfYear = new DateTime(now.Year, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+            target = added < startOfYear ? startOfYear : added > now ? now : added;
+        }
+        else
+        {
+            target = YearSlot(release.Year, added);
+        }
+
+        if ((target - AsUtc(currentDateAdded)).Duration() < Tolerance)
+        {
+            return null;
+        }
+
+        return target;
+    }
+
+    /// <summary>Maps an added time, keeping the order, to a moment inside <paramref name="year"/>.</summary>
+    public static DateTime YearSlot(int year, DateTime addedTime)
+    {
+        var start = new DateTime(year, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+        var span = start.AddYears(1) - start - TimeSpan.FromSeconds(1);
+        var t = AsUtc(addedTime);
+        if (t < MapEpoch)
+        {
+            t = MapEpoch;
+        }
+        else if (t > MapHorizon)
+        {
+            t = MapHorizon;
+        }
+
+        var fraction = (t - MapEpoch).Ticks / (double)(MapHorizon - MapEpoch).Ticks;
+        return DateTime.SpecifyKind(start + TimeSpan.FromTicks((long)(span.Ticks * fraction)), DateTimeKind.Utc);
+    }
+
     private static DateTime AsUtc(DateTime value) => value.Kind switch
     {
         DateTimeKind.Utc => value,
